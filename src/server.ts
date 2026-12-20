@@ -111,12 +111,12 @@ app.get("/api/v1/users/:id", async (req: Request, res: Response) => {
 
         const result = await pool.query(`
             SELECT * FROM users WHERE id =$1
-        `,[id]);
+        `, [id]);
 
         res.status(200).json({
-            success:true,
-            message:"User retrieved successfully!!!",
-            data:result.rows[0]
+            success: true,
+            message: "User retrieved successfully!!!",
+            data: result.rows[0]
         })
 
     } catch (error) {
@@ -129,6 +129,43 @@ app.get("/api/v1/users/:id", async (req: Request, res: Response) => {
 
 
 })
+
+
+// UPDATED USERS
+
+app.put("/api/v1/users/:id", async (req: Request, res: Response) => {
+    try {
+        const { id } = req.params;
+        const { name, email, password, age, is_Active } = req.body;
+
+        const result = await pool.query(`
+            UPDATE users
+            SET
+                name = COALESCE($1, name),
+                email = COALESCE($2, email),
+                password = COALESCE($3, password),
+                age = COALESCE($4, age),
+                is_active = COALESCE($5, is_active),
+                updated_at = NOW()
+
+            WHERE id = $6  RETURNING *
+        `, [name, email,  password,age, is_Active,id]);
+
+        res.status(200).json({
+            success:true,
+            message:"user updated successfully!!",
+            data:result.rows[0]
+        })
+
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: "Internal server error",
+            error: error,
+        })
+    }
+})
+
 
 app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);
