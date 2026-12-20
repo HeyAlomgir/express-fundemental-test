@@ -47,7 +47,8 @@ app.get("/", (req: express.Request, res: express.Response) => {
 })
 
 
-// POST API
+
+// POST API ADD users
 
 app.post("/api/v1/users", async (req: Request, res: Response) => {
     try {
@@ -74,6 +75,31 @@ app.post("/api/v1/users", async (req: Request, res: Response) => {
         })
     }
 
+})
+
+
+
+// GET All USEER
+
+app.get("/api/v1/users",async(req:Request,res:Response)=>{
+    try {
+
+        const result = await pool.query(`
+                SELECT  * FROM users
+            `);
+            res.status(200).json({
+                success:true,
+                message:"User retrive successflly!!",
+                data:result.rows
+            })
+        
+    } catch (error) {
+        res.status(500).json({
+            success:false,
+            message:"Internal server error",
+            error:error,
+        })
+    }
 })
 
 app.listen(PORT, () => {
